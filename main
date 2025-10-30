@@ -1,0 +1,64 @@
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+//retorna a altura da árvore armazenada em arvore
+int alturaDaArvore(vector<int> arvore) {
+    if (arvore.empty()) return 0;
+
+    struct No {
+        int chave;
+        No* esq;
+        No* dir;
+    };
+
+    //insere as chaves na árvore
+    function<No*(No*, int)> inserir = [&](No* raiz, int chave) -> No* {
+        if (raiz == nullptr) {
+            return new No{chave, nullptr, nullptr};
+        } if (chave < raiz->chave) {
+            raiz->esq = inserir(raiz->esq, chave);
+        } else if (chave > raiz->chave) {
+            raiz->dir = inserir(raiz->dir, chave);
+        } return raiz;
+    };
+
+    //calcula a altura
+    function<int(No*)> altura = [](No* raiz) -> int {
+       if (raiz == nullptr) return 0;
+       return 1 + max(altura(raiz->esq), altura(raiz->dir));
+    };
+
+    No* raiz =nullptr
+    for (int chave : arvore) {
+        if (chave != -1) {
+            raiz = inserir(raiz, chave);
+        }
+    }
+    return altura;
+}
+
+int main() {
+    vector<int> arvore;
+    int chave;
+
+    cout << "Digite as chaves (-1 significa nó ausente), digite 0 para encerrar: " << endl;
+    //5 3 7 2 4 6 8 0
+
+    while (true) {
+        cin >> chave;
+        if (chave == 0) break;
+        arvore.push_back(chave);
+    }
+
+    cout << "\nElementos armazenados no vetor:" << endl;
+    for (int i = 0; i < arvore.size(); i++) {
+        cout << "arvore[" << i << "] = " << arvore[i] << endl;
+    }
+
+    int altura = alturaDaArvore(arvore);
+    cout << "\nAltura da árvore: " << altura << endl;
+
+    return 0;
+}
